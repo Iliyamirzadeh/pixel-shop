@@ -1,3 +1,10 @@
-import { createContext } from "react";
+import { createContext } from 'react'
+import type { User } from '../schemas/auth'
 
-export const AuthContext = createContext(null);
+export type AuthContextValue = {
+  user: User | null
+  login: (user: User) => void
+  logout: () => void
+}
+
+export const AuthContext = createContext<AuthContextValue | null>(null)
