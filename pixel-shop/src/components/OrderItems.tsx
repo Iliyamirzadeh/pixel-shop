@@ -1,6 +1,12 @@
 import { formatPrice } from '../lib/format'
 
-function OrderItems({ items }) {
+import type { CartItem } from '../schemas/cart'
+
+type OrderItemsProps = {
+  items: CartItem[]
+}
+
+function OrderItems({ items }: OrderItemsProps) {
   return (
     <ul className="divide-y divide-line">
       {items.map((item) => (

@@ -3,6 +3,7 @@ import { Clock, Mail } from 'lucide-react'
 import { useCategories } from '../hooks/useCategories'
 import NewsletterForm from './NewsletterForm'
 import Logo from './Logo'
+import type { ReactNode } from 'react'
 
 const quickLinks = [
   { to: '/products', label: 'همه‌ی محصولات' },
@@ -11,7 +12,7 @@ const quickLinks = [
   { to: '/register', label: 'ثبت‌نام' },
 ]
 
-function FooterTitle({ children }) {
+function FooterTitle({ children }: { children: ReactNode }) {
   return (
     <h3 className="flex items-center gap-2 font-bold">
       <span className="size-1.5 bg-pixel" />

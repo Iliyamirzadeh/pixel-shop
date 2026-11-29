@@ -1,21 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpDown, Check, ChevronDown } from 'lucide-react'
 
-function SortDropdown({ value, options, onChange }) {
+type SortOption = {
+  value: string
+  label: string
+}
+
+type SortDropdownProps = {
+  value: string
+  options: SortOption[]
+  onChange: (value: string) => void
+}
+
+function SortDropdown({ value, options, onChange }: SortDropdownProps) {
   const [open, setOpen] = useState(false)
-  const containerRef = useRef(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const current = options.find((option) => option.value === value) ?? options[0]
 
   useEffect(() => {
     if (!open) return
 
-    function handlePointerDown(event) {
-      if (!containerRef.current.contains(event.target)) {
+    function handlePointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
         setOpen(false)
       }
     }
 
-    function handleKeyDown(event) {
+    function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setOpen(false)
       }
@@ -30,7 +41,7 @@ function SortDropdown({ value, options, onChange }) {
     }
   }, [open])
 
-  function handleSelect(nextValue) {
+  function handleSelect(nextValue: string) {
     onChange(nextValue)
     setOpen(false)
   }

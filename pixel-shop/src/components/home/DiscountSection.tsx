@@ -4,10 +4,11 @@ import { Check, Copy, Timer } from 'lucide-react'
 import SectionHeading from '../SectionHeading'
 import ProductGrid from '../ProductGrid'
 import Countdown from './Countdown'
+import type { Product } from '../../schemas/product'
 
 const COUPON_CODE = 'PIXEL-CYBER'
 
-function onlyDiscounted(products) {
+function onlyDiscounted(products: Product[]): Product[] {
   return products.filter((product) => product.oldPrice).slice(0, 4)
 }
 

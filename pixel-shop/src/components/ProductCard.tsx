@@ -3,7 +3,13 @@ import { Star } from 'lucide-react'
 import ProductVisual from './ProductVisual'
 import { formatPrice } from '../lib/format'
 
-function ProductCard({ product }) {
+import type { Product } from '../schemas/product'
+
+type ProductCardProps = {
+  product: Product
+}
+
+function ProductCard({ product }: ProductCardProps) {
   const discount = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
     : 0

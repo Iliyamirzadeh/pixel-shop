@@ -1,7 +1,14 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 
-function SectionHeading({ tag, title, to, linkLabel }) {
+type SectionHeadingProps = {
+  tag: string
+  title: string
+  to?: string
+  linkLabel?: string
+}
+
+function SectionHeading({ tag, title, to, linkLabel }: SectionHeadingProps) {
   return (
     <div className="mb-8 flex items-end justify-between gap-4">
       <div>

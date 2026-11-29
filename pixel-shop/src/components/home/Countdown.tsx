@@ -15,7 +15,15 @@ function getRemaining() {
   }
 }
 
-const units = [
+type Remaining = ReturnType<typeof getRemaining>
+
+type Unit = {
+  key: keyof Remaining
+  label: string
+  color: string
+}
+
+const units: Unit[] = [
   { key: 'days', label: 'روز', color: 'border-pixel' },
   { key: 'hours', label: 'ساعت', color: 'border-violet' },
   { key: 'minutes', label: 'دقیقه', color: 'border-cyan' },

@@ -1,12 +1,18 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 
-function SearchBox({ className = '', onSearch }) {
+type SearchBoxProps = {
+  className?: string
+  onSearch?: () => void
+}
+
+function SearchBox({ className = '', onSearch }: SearchBoxProps) {
   const [value, setValue] = useState('')
   const navigate = useNavigate()
 
-  function handleSubmit(event) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = value.trim()
     if (!text) return

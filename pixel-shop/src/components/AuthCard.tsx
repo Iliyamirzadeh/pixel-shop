@@ -1,7 +1,15 @@
 import { Gamepad2 } from 'lucide-react'
 
-function AuthCard({ title, subtitle, children }) {
-  return (
+import type { ReactNode } from 'react'
+
+type AuthCardProps = {
+  title: string
+  subtitle: string
+  children: ReactNode
+}
+
+function AuthCard({ title, subtitle, children }: AuthCardProps) {
+    return (
     <div className="mx-auto max-w-md py-6">
       <div className="pixel-grid relative overflow-hidden rounded-3xl border border-line bg-surface p-8">
         <div className="absolute -start-16 -top-16 size-48 rounded-full bg-violet/20 blur-3xl" />

@@ -4,8 +4,9 @@ import { Check } from 'lucide-react'
 import { newsletterSchema } from '../schemas/newsletter'
 import { useSubscribe } from '../hooks/useSubscribe'
 import { inputClass } from '../lib/styles'
+import type { NewsletterValues } from '../schemas/newsletter'
 
-function NewsletterForm() {
+function onSubmit(values: NewsletterValues) {
   const { mutate, isPending, isSuccess, isError, error } = useSubscribe()
 
   const {
