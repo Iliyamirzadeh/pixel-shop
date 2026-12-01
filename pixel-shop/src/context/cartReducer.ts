@@ -1,4 +1,14 @@
-export function cartReducer(state, action) {
+import type { CartItem } from '../schemas/cart'
+import type { Product } from '../schemas/product'
+
+export type CartAction =
+  | { type: 'ADD'; product: Product }
+  | { type: 'INCREASE'; id: number }
+  | { type: 'DECREASE'; id: number }
+  | { type: 'REMOVE'; id: number }
+  | { type: 'CLEAR' }
+
+export function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
   switch (action.type) {
     case 'ADD': {
       const existing = state.find((item) => item.id === action.product.id)

@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { registerSchema } from '../schemas/auth'
+import { registerSchema, RegisterValues } from '../schemas/auth'
 import { useRegister } from '../hooks/useRegister'
 import { useAuth } from '../hooks/useAuth'
 import { inputClass } from '../lib/styles'
@@ -31,7 +31,7 @@ function Register() {
     return <Navigate to={redirectTo} replace />
   }
 
-  function onSubmit(values) {
+  function onSubmit(values: RegisterValues) {
     mutate(values)
   }
 

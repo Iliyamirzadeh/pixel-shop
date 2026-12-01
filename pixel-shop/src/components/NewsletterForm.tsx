@@ -6,19 +6,19 @@ import { useSubscribe } from '../hooks/useSubscribe'
 import { inputClass } from '../lib/styles'
 import type { NewsletterValues } from '../schemas/newsletter'
 
-function onSubmit(values: NewsletterValues) {
+function NewsletterForm() {
   const { mutate, isPending, isSuccess, isError, error } = useSubscribe()
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<NewsletterValues>({
     resolver: zodResolver(newsletterSchema),
     defaultValues: { email: '' },
   })
 
-  function onSubmit(values) {
+  function onSubmit(values: NewsletterValues) {
     mutate(values)
   }
 

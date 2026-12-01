@@ -1,29 +1,31 @@
-import { Link, useParams } from 'react-router-dom'
-import { Check } from 'lucide-react'
-import { useOrder } from '../hooks/useOrder'
-import { useAuth } from '../hooks/useAuth'
-import { formatDate, formatOrderCode, formatPrice } from '../lib/format'
-import ErrorMessage from '../components/ErrorMessage'
-import OrderItems from '../components/OrderItems'
+import { Link, useParams } from "react-router-dom";
+import { Check } from "lucide-react";
+import { useOrder } from "../hooks/useOrder";
+import { useRequiredUser } from "../hooks/useRequiredUser";
+import { formatDate, formatOrderCode, formatPrice } from "../lib/format";
+import ErrorMessage from "../components/ErrorMessage";
+import OrderItems from "../components/OrderItems";
 
 function OrderSuccess() {
-  const { id } = useParams()
-  const { user } = useAuth()
-  const { data: order, isPending, isError, error, refetch } = useOrder(id)
+  const { id } = useParams();
+  const user = useRequiredUser();
+  const { data: order, isPending, isError, error, refetch } = useOrder(id);
 
   if (isPending) {
-    return <div className="mx-auto h-96 max-w-2xl animate-pulse rounded-2xl bg-surface" />
+    return (
+      <div className="mx-auto h-96 max-w-2xl animate-pulse rounded-2xl bg-surface" />
+    );
   }
 
   if (isError) {
     if (error.status === 404) {
-      return <ErrorMessage message="این سفارش وجود ندارد" />
+      return <ErrorMessage message="این سفارش وجود ندارد" />;
     }
-    return <ErrorMessage message={error.message} onRetry={refetch} />
+    return <ErrorMessage message={error.message} onRetry={refetch} />;
   }
 
   if (order.userId !== user.id) {
-    return <ErrorMessage message="این سفارش وجود ندارد" />
+    return <ErrorMessage message="این سفارش وجود ندارد" />;
   }
 
   return (
@@ -33,14 +35,19 @@ function OrderSuccess() {
           <Check size={32} strokeWidth={2.5} />
         </span>
         <h1 className="mt-6 text-3xl font-black">سفارشت با موفقیت ثبت شد</h1>
-        <p className="mt-2 text-muted">به‌زودی برای هماهنگی تحویل باهات تماس میگیریم</p>
+        <p className="mt-2 text-muted">
+          به‌زودی برای هماهنگی تحویل باهات تماس میگیریم
+        </p>
       </div>
 
       <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 text-sm">
           <div>
             <p className="text-muted">شماره سفارش</p>
-            <p dir="ltr" className="mt-1 text-start font-mono font-bold text-pixel">
+            <p
+              dir="ltr"
+              className="mt-1 text-start font-mono font-bold text-pixel"
+            >
               {formatOrderCode(order.id)}
             </p>
           </div>
@@ -72,7 +79,11 @@ function OrderSuccess() {
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-muted">موبایل</dt>
-            <dd>{Number(order.shipping.phone).toLocaleString('fa-IR', { useGrouping: false }).padStart(11, '۰')}</dd>
+            <dd>
+              {Number(order.shipping.phone)
+                .toLocaleString("fa-IR", { useGrouping: false })
+                .padStart(11, "۰")}
+            </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-muted">شهر</dt>
@@ -100,7 +111,7 @@ function OrderSuccess() {
         </Link>
       </div>
     </div>
-  )
+  );
 }
 
-export default OrderSuccess
+export default OrderSuccess;

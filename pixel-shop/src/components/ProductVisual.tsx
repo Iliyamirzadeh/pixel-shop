@@ -1,8 +1,14 @@
 import { Gamepad2 } from 'lucide-react'
 import { categoryIcons } from '../lib/categoryIcons'
 import { getProductImage } from '../lib/productImages'
+import type { Product } from '../schemas/product'
 
-function ProductVisual({ product, large = false }) {
+type ProductVisualProps = {
+  product: Pick<Product, 'id' | 'title' | 'category' | 'accent'>
+  large?: boolean
+}
+
+function ProductVisual({ product, large = false }: ProductVisualProps) {
   const image = getProductImage(product.id)
   const Icon = categoryIcons[product.category] ?? Gamepad2
 

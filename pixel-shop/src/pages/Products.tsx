@@ -1,88 +1,94 @@
-import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Search } from 'lucide-react'
-import { useCategories } from '../hooks/useCategories'
-import { useDebounce } from '../hooks/useDebounce'
-import ProductGrid from '../components/ProductGrid'
-import SortDropdown from '../components/SortDropdown'
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
+import { useCategories } from "../hooks/useCategories";
+import { useDebounce } from "../hooks/useDebounce";
+import ProductGrid from "../components/ProductGrid";
+import SortDropdown from "../components/SortDropdown";
+import type { ProductParams } from "../api/products";
 
-const sortMap = {
-  'price-asc': { _sort: 'price', _order: 'asc' },
-  'price-desc': { _sort: 'price', _order: 'desc' },
-  rating: { _sort: 'rating', _order: 'desc' },
-  popular: { _sort: 'reviews', _order: 'desc' },
-}
+type SortParams = Pick<ProductParams, "_sort" | "_order">;
+
+const sortMap: Partial<Record<string, SortParams>> = {
+  "price-asc": { _sort: "price", _order: "asc" },
+  "price-desc": { _sort: "price", _order: "desc" },
+  rating: { _sort: "rating", _order: "desc" },
+  popular: { _sort: "reviews", _order: "desc" },
+};
 
 const sortOptions = [
-  { value: '', label: 'مرتب‌سازی پیش‌فرض' },
-  { value: 'popular', label: 'پربازدیدترین' },
-  { value: 'rating', label: 'بیشترین امتیاز' },
-  { value: 'price-asc', label: 'ارزان‌ترین' },
-  { value: 'price-desc', label: 'گران‌ترین' },
-]
+  { value: "", label: "مرتب‌سازی پیش‌فرض" },
+  { value: "popular", label: "پربازدیدترین" },
+  { value: "rating", label: "بیشترین امتیاز" },
+  { value: "price-asc", label: "ارزان‌ترین" },
+  { value: "price-desc", label: "گران‌ترین" },
+];
 
-function pillClass(active) {
-  return `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${active
-      ? 'border-pixel bg-pixel text-ink'
-      : 'border-line bg-surface text-muted hover:border-pixel/50 hover:text-snow'
-    }`
+function pillClass(active: boolean) {
+  return `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+    active
+      ? "border-pixel bg-pixel text-ink"
+      : "border-line bg-surface text-muted hover:border-pixel/50 hover:text-snow"
+  }`;
 }
 
 function Products() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const { data: categories } = useCategories()
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { data: categories } = useCategories();
 
-  const category = searchParams.get('category') || undefined
-  const sort = searchParams.get('sort') || ''
-  const query = searchParams.get('q') || undefined
+  const category = searchParams.get("category") || undefined;
+  const sort = searchParams.get("sort") || "";
+  const query = searchParams.get("q") || undefined;
 
-  const [search, setSearch] = useState(query ?? '')
-  const [seenQuery, setSeenQuery] = useState(query)
-  const debouncedSearch = useDebounce(search)
-  const lastSynced = useRef(debouncedSearch)
+  const [search, setSearch] = useState(query ?? "");
+  const [seenQuery, setSeenQuery] = useState(query);
+  const debouncedSearch = useDebounce(search);
+  const lastSynced = useRef(debouncedSearch);
 
   if (query !== seenQuery) {
-    setSeenQuery(query)
-    setSearch(query ?? '')
+    setSeenQuery(query);
+    setSearch(query ?? "");
   }
 
   useEffect(() => {
-    if (lastSynced.current === debouncedSearch) return
-    lastSynced.current = debouncedSearch
+    if (lastSynced.current === debouncedSearch) return;
+    lastSynced.current = debouncedSearch;
 
     setSearchParams(
       (prev) => {
-        const next = new URLSearchParams(prev)
+        const next = new URLSearchParams(prev);
         if (debouncedSearch) {
-          next.set('q', debouncedSearch)
+          next.set("q", debouncedSearch);
         } else {
-          next.delete('q')
+          next.delete("q");
         }
-        return next
+        return next;
       },
-      { replace: true }
-    )
-  }, [debouncedSearch, setSearchParams])
+      { replace: true },
+    );
+  }, [debouncedSearch, setSearchParams]);
 
-  function updateParam(key, value) {
+  function updateParam(key: string, value: string) {
     setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
+      const next = new URLSearchParams(prev);
       if (value) {
-        next.set(key, value)
+        next.set(key, value);
       } else {
-        next.delete(key)
+        next.delete(key);
       }
-      return next
-    })
+      return next;
+    });
   }
 
-  const params = { category, q: query, ...sortMap[sort] }
+  const params: ProductParams = { category, q: query, ...sortMap[sort] };
 
   return (
     <div>
       <div className="mb-8">
         <h1 className="text-3xl font-black">همه‌ی محصولات</h1>
-        <p className="mt-2 text-muted">بهترین تجهیزات گیمینگ، با ضمانت اصالت کالا</p>
+        <p className="mt-2 text-muted">
+          بهترین تجهیزات گیمینگ، با ضمانت اصالت کالا
+        </p>
       </div>
 
       <div className="mb-8 space-y-4">
@@ -103,22 +109,26 @@ function Products() {
           <SortDropdown
             value={sort}
             options={sortOptions}
-            onChange={(nextSort) => updateParam('sort', nextSort)}
+            onChange={(nextSort) => updateParam("sort", nextSort)}
           />
         </div>
 
         {categories && (
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => updateParam('category', '')} className={pillClass(!category)}>
+            <button
+              onClick={() => updateParam("category", "")}
+              className={pillClass(!category)}
+            >
               همه
             </button>
-            {categories.map((item) => (<button
-              key={item.id}
-              onClick={() => updateParam('category', item.slug)}
-              className={pillClass(category === item.slug)}
-            >
-              {item.title}
-            </button>
+            {categories.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => updateParam("category", item.slug)}
+                className={pillClass(category === item.slug)}
+              >
+                {item.title}
+              </button>
             ))}
           </div>
         )}
@@ -126,7 +136,7 @@ function Products() {
 
       <ProductGrid params={params} />
     </div>
-  )
+  );
 }
 
-export default Products
+export default Products;

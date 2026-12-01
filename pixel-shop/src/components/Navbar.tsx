@@ -13,7 +13,7 @@ const mainLinks = [
   { to: '/products', label: 'محصولات', end: true },
 ]
 
-function navClass({ isActive }) {
+function navClass({ isActive }: { isActive: boolean }) {
   return `rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${isActive ? 'bg-raised text-pixel' : 'text-muted hover:text-snow'
     }`
 }

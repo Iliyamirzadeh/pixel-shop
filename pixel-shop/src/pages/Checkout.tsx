@@ -1,23 +1,24 @@
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Navigate } from 'react-router-dom'
-import { Wallet } from 'lucide-react'
-import { checkoutSchema } from '../schemas/order'
-import { useCreateOrder } from '../hooks/useCreateOrder'
-import { useCart } from '../hooks/useCart'
-import { useAuth } from '../hooks/useAuth'
-import { inputClass } from '../lib/styles'
-import { formatPrice } from '../lib/format'
-import FormField from '../components/FormField'
-import OrderItems from '../components/OrderItems'
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Navigate } from "react-router-dom";
+import { Wallet } from "lucide-react";
+import { checkoutSchema } from "../schemas/order";
+import { useCreateOrder } from "../hooks/useCreateOrder";
+import { useCart } from "../hooks/useCart";
+import { useRequiredUser } from "../hooks/useRequiredUser";
+import { inputClass } from "../lib/styles";
+import { formatPrice } from "../lib/format";
+import FormField from "../components/FormField";
+import OrderItems from "../components/OrderItems";
+import type { NewOrder } from "../api/orders";
+import type { CheckoutValues } from "../schemas/order";
 
 function Checkout() {
-  const { user } = useAuth()
-  const { items, totalCount, totalPrice, clearCart } = useCart()
-  const { mutate, isPending, isError, error } = useCreateOrder()
-  const [placedId, setPlacedId] = useState(null)
-
+  const user = useRequiredUser();
+  const { items, totalCount, totalPrice, clearCart } = useCart();
+  const { mutate, isPending, isError, error } = useCreateOrder();
+  const [placedId, setPlacedId] = useState<number | null>(null);
   const {
     register,
     handleSubmit,
@@ -26,45 +27,47 @@ function Checkout() {
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       fullName: user.name,
-      phone: '',
-      city: '',
-      postalCode: '',
-      address: '',
-      note: '',
+      phone: "",
+      city: "",
+      postalCode: "",
+      address: "",
+      note: "",
     },
-    mode: 'onTouched',
-  })
+    mode: "onTouched",
+  });
 
   if (placedId) {
-    return <Navigate to={`/order/success/${placedId}`} replace />
+    return <Navigate to={`/order/success/${placedId}`} replace />;
   }
 
   if (items.length === 0) {
-    return <Navigate to="/cart" replace />
+    return <Navigate to="/cart" replace />;
   }
 
-  function onSubmit(shipping) {
-    const order = {
+  function onSubmit(shipping: CheckoutValues) {
+  const order: NewOrder = {
       userId: user.id,
       createdAt: new Date().toISOString(),
-      status: 'pending',
+      status: "pending",
       totalPrice,
       items,
       shipping,
-    }
+    };
 
     mutate(order, {
       onSuccess: (created) => {
-        setPlacedId(created.id)
-        clearCart()
+        setPlacedId(created.id);
+        clearCart();
       },
-    })
+    });
   }
 
   return (
     <div>
       <h1 className="text-3xl font-black">تکمیل سفارش</h1>
-      <p className="mt-2 text-muted">اطلاعات تحویل رو وارد کن تا سفارشت ثبت بشه</p>
+      <p className="mt-2 text-muted">
+        اطلاعات تحویل رو وارد کن تا سفارشت ثبت بشه
+      </p>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -73,16 +76,24 @@ function Checkout() {
       >
         <div className="space-y-5 rounded-2xl border border-line bg-surface p-6 lg:col-span-2">
           <div className="grid gap-5 sm:grid-cols-2">
-            <FormField label="نام و نام خانوادگی" htmlFor="fullName" error={errors.fullName}>
+            <FormField
+              label="نام و نام خانوادگی"
+              htmlFor="fullName"
+              error={errors.fullName}
+            >
               <input
                 id="fullName"
                 type="text"
                 className={inputClass(errors.fullName)}
-                {...register('fullName')}
+                {...register("fullName")}
               />
             </FormField>
 
-            <FormField label="شماره موبایل" htmlFor="phone" error={errors.phone}>
+            <FormField
+              label="شماره موبایل"
+              htmlFor="phone"
+              error={errors.phone}
+            >
               <input
                 id="phone"
                 type="tel"
@@ -90,7 +101,7 @@ function Checkout() {
                 dir="ltr"
                 placeholder="09123456789"
                 className={inputClass(errors.phone)}
-                {...register('phone')}
+                {...register("phone")}
               />
             </FormField>
 
@@ -99,11 +110,15 @@ function Checkout() {
                 id="city"
                 type="text"
                 className={inputClass(errors.city)}
-                {...register('city')}
+                {...register("city")}
               />
             </FormField>
 
-            <FormField label="کد پستی" htmlFor="postalCode" error={errors.postalCode}>
+            <FormField
+              label="کد پستی"
+              htmlFor="postalCode"
+              error={errors.postalCode}
+            >
               <input
                 id="postalCode"
                 type="text"
@@ -111,7 +126,7 @@ function Checkout() {
                 dir="ltr"
                 placeholder="1234567890"
                 className={inputClass(errors.postalCode)}
-                {...register('postalCode')}
+                {...register("postalCode")}
               />
             </FormField>
           </div>
@@ -121,16 +136,20 @@ function Checkout() {
               id="address"
               rows={3}
               className={`${inputClass(errors.address)} resize-none`}
-              {...register('address')}
+              {...register("address")}
             />
           </FormField>
 
-          <FormField label="توضیحات (اختیاری)" htmlFor="note" error={errors.note}>
+          <FormField
+            label="توضیحات (اختیاری)"
+            htmlFor="note"
+            error={errors.note}
+          >
             <textarea
               id="note"
               rows={2}
               className={`${inputClass(errors.note)} resize-none`}
-              {...register('note')}
+              {...register("note")}
             />
           </FormField>
         </div>
@@ -144,7 +163,7 @@ function Checkout() {
           <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">تعداد کالا</dt>
-              <dd>{totalCount.toLocaleString('fa-IR')}</dd>
+              <dd>{totalCount.toLocaleString("fa-IR")}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">هزینه ارسال</dt>
@@ -154,7 +173,9 @@ function Checkout() {
               <dt className="font-bold">مبلغ قابل پرداخت</dt>
               <dd className="font-black">
                 {formatPrice(totalPrice)}
-                <span className="ms-1 text-xs font-normal text-muted">تومان</span>
+                <span className="ms-1 text-xs font-normal text-muted">
+                  تومان
+                </span>
               </dd>
             </div>
           </dl>
@@ -175,12 +196,12 @@ function Checkout() {
             disabled={isPending}
             className="mt-5 w-full rounded-xl bg-pixel py-3.5 font-bold text-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isPending ? 'در حال ثبت سفارش...' : 'ثبت نهایی سفارش'}
+            {isPending ? "در حال ثبت سفارش..." : "ثبت نهایی سفارش"}
           </button>
         </aside>
       </form>
     </div>
-  )
+  );
 }
 
-export default Checkout
+export default Checkout;
