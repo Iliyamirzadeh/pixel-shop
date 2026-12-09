@@ -1,10 +1,18 @@
-import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, Check, ShieldCheck, ShoppingCart, Star, Truck } from 'lucide-react'
-import { useProduct } from '../hooks/useProduct'
-import { useCart } from '../hooks/useCart'
-import ProductVisual from '../components/ProductVisual'
-import ErrorMessage from '../components/ErrorMessage'
-import { formatPrice } from '../lib/format'
+import { Link, useParams } from "react-router-dom";
+import {
+  ArrowRight,
+  Check,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Truck,
+} from "lucide-react";
+import { useProduct } from "../hooks/useProduct";
+import ProductVisual from "../components/ProductVisual";
+import ErrorMessage from "../components/ErrorMessage";
+import { formatPrice } from "../lib/format";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { addItem, selectCartItems } from "../store/cartSlice";
 
 function ProductDetailSkeleton() {
   return (
@@ -18,31 +26,32 @@ function ProductDetailSkeleton() {
         <div className="h-12 w-48 rounded bg-surface" />
       </div>
     </div>
-  )
+  );
 }
 
 function ProductDetail() {
-  const { id } = useParams()
-  const { data: product, isPending, isError, error, refetch } = useProduct(id)
-  const { items, addItem } = useCart()
+  const { id } = useParams();
+  const { data: product, isPending, isError, error, refetch } = useProduct(id);
+  const items = useAppSelector(selectCartItems);
+  const dispatch = useAppDispatch();
 
   if (isPending) {
-    return <ProductDetailSkeleton />
+    return <ProductDetailSkeleton />;
   }
 
   if (isError) {
     if (error.status === 404) {
-      return <ErrorMessage message="این محصول وجود ندارد" />
+      return <ErrorMessage message="این محصول وجود ندارد" />;
     }
-    return <ErrorMessage message={error.message} onRetry={refetch} />
+    return <ErrorMessage message={error.message} onRetry={refetch} />;
   }
 
   const discount = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
-    : 0
+    : 0;
 
-  const inCart = items.find((item) => item.id === product.id)?.quantity ?? 0
-  const reachedLimit = inCart >= product.stock
+  const inCart = items.find((item) => item.id === product.id)?.quantity ?? 0;
+  const reachedLimit = inCart >= product.stock;
 
   return (
     <div>
@@ -60,29 +69,39 @@ function ProductDetail() {
         </div>
 
         <div>
-          <p className="text-sm font-medium tracking-wider text-muted">{product.brand}</p>
-          <h1 className="mt-2 text-3xl font-black leading-snug">{product.title}</h1>
+          <p className="text-sm font-medium tracking-wider text-muted">
+            {product.brand}
+          </p>
+          <h1 className="mt-2 text-3xl font-black leading-snug">
+            {product.title}
+          </h1>
 
           <div className="mt-4 flex items-center gap-2 text-sm text-muted">
             <Star size={16} className="fill-pixel text-pixel" />
-            <span className="font-bold text-snow">{product.rating.toLocaleString('fa-IR')}</span>
-            <span>({product.reviews.toLocaleString('fa-IR')} نظر)</span>
+            <span className="font-bold text-snow">
+              {product.rating.toLocaleString("fa-IR")}
+            </span>
+            <span>({product.reviews.toLocaleString("fa-IR")} نظر)</span>
           </div>
 
           <p className="mt-6 leading-8 text-muted">{product.description}</p>
 
           <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-black">{formatPrice(product.price)}</span>
+              <span className="text-3xl font-black">
+                {formatPrice(product.price)}
+              </span>
               <span className="text-muted">تومان</span>
               {discount > 0 && (
                 <span className="rounded-md bg-pixel px-2 py-1 text-xs font-black text-ink">
-                  {discount.toLocaleString('fa-IR')}٪
+                  {discount.toLocaleString("fa-IR")}٪
                 </span>
               )}
             </div>
             {product.oldPrice && (
-              <p className="mt-1 text-sm text-muted line-through">{formatPrice(product.oldPrice)}</p>
+              <p className="mt-1 text-sm text-muted line-through">
+                {formatPrice(product.oldPrice)}
+              </p>
             )}
 
             <p className="mt-4 flex items-center gap-2 text-sm">
@@ -97,12 +116,14 @@ function ProductDetail() {
             </p>
 
             <button
-              onClick={() => addItem(product)}
+              onClick={() => dispatch(addItem(product))}
               disabled={product.stock === 0 || reachedLimit}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-pixel py-3.5 font-bold text-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-              >
+            >
               <ShoppingCart size={20} />
-              {reachedLimit && product.stock > 0 ? 'به سقف موجودی رسیدی' : 'افزودن به سبد خرید'}
+              {reachedLimit && product.stock > 0
+                ? "به سقف موجودی رسیدی"
+                : "افزودن به سبد خرید"}
             </button>
 
             {inCart > 0 && (
@@ -110,7 +131,8 @@ function ProductDetail() {
                 to="/cart"
                 className="mt-3 block text-center text-sm text-muted transition-colors hover:text-pixel"
               >
-                {inCart.toLocaleString('fa-IR')} عدد از این محصول تو سبد توئه، مشاهده سبد
+                {inCart.toLocaleString("fa-IR")} عدد از این محصول تو سبد توئه،
+                مشاهده سبد
               </Link>
             )}
           </div>
@@ -128,7 +150,7 @@ function ProductDetail() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default ProductDetail    
+export default ProductDetail;

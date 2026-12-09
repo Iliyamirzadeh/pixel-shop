@@ -1,36 +1,45 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { ChevronDown, Gamepad2, LogOut, Menu, ShoppingCart, X } from 'lucide-react'
-import { useAuth } from '../hooks/useAuth'
-import { useCart } from '../hooks/useCart'
-import { useCategories } from '../hooks/useCategories'
-import { categoryIcons } from '../lib/categoryIcons'
-import SearchBox from './SearchBox'
-import Logo from './Logo'
+import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import {
+  ChevronDown,
+  Gamepad2,
+  LogOut,
+  Menu,
+  ShoppingCart,
+  X,
+} from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import { useCategories } from "../hooks/useCategories";
+import { categoryIcons } from "../lib/categoryIcons";
+import { useAppSelector } from "../store/hooks";
+import { selectCartCount } from "../store/cartSlice";
+import SearchBox from "./SearchBox";
+import Logo from "./Logo";
 
 const mainLinks = [
-  { to: '/', label: 'خانه', end: true },
-  { to: '/products', label: 'محصولات', end: true },
-]
+  { to: "/", label: "خانه", end: true },
+  { to: "/products", label: "محصولات", end: true },
+];
 
 function navClass({ isActive }: { isActive: boolean }) {
-  return `rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${isActive ? 'bg-raised text-pixel' : 'text-muted hover:text-snow'
-    }`
+  return `rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+    isActive ? "bg-raised text-pixel" : "text-muted hover:text-snow"
+  }`;
 }
 
 function Navbar() {
-  const [open, setOpen] = useState(false)
-  const { user, logout } = useAuth()
-  const { totalCount } = useCart()
-  const { data: categories } = useCategories()
+  const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const totalCount = useAppSelector(selectCartCount);
+  const { data: categories } = useCategories();
 
   function closeMenu() {
-    setOpen(false)
+    setOpen(false);
   }
 
   function handleLogout() {
-    logout()
-    closeMenu()
+    logout();
+    closeMenu();
   }
 
   return (
@@ -44,7 +53,12 @@ function Navbar() {
 
         <nav className="hidden items-center gap-1 rounded-lg border border-line bg-surface p-1 lg:flex">
           {mainLinks.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={navClass}
+            >
               {link.label}
             </NavLink>
           ))}
@@ -64,7 +78,7 @@ function Navbar() {
             <div className="invisible absolute start-0 top-full z-50 w-64 pt-3 opacity-0 transition duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
               <div className="rounded-xl border border-line bg-surface p-2 shadow-2xl shadow-black/50">
                 {categories?.map((category) => {
-                  const Icon = categoryIcons[category.slug] ?? Gamepad2
+                  const Icon = categoryIcons[category.slug] ?? Gamepad2;
                   return (
                     <Link
                       key={category.id}
@@ -74,7 +88,7 @@ function Navbar() {
                       <Icon size={18} className="text-pixel" />
                       {category.title}
                     </Link>
-                  )
+                  );
                 })}
               </div>
             </div>
@@ -87,9 +101,10 @@ function Navbar() {
             aria-label="سبد خرید"
             className="relative grid size-9 place-items-center rounded-lg transition-colors hover:bg-raised"
           >
-            <ShoppingCart size={19} />{totalCount > 0 && (
+            <ShoppingCart size={19} />
+            {totalCount > 0 && (
               <span className="absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-pixel px-1 text-[10px] font-black leading-4 text-ink">
-                {totalCount.toLocaleString('fa-IR')}
+                {totalCount.toLocaleString("fa-IR")}
               </span>
             )}
           </Link>
@@ -152,7 +167,7 @@ function Navbar() {
           </p>
           <div className="grid grid-cols-2 gap-2">
             {categories?.map((category) => {
-              const Icon = categoryIcons[category.slug] ?? Gamepad2
+              const Icon = categoryIcons[category.slug] ?? Gamepad2;
               return (
                 <Link
                   key={category.id}
@@ -163,7 +178,7 @@ function Navbar() {
                   <Icon size={16} className="text-pixel" />
                   {category.title}
                 </Link>
-              )
+              );
             })}
           </div>
 
@@ -186,7 +201,7 @@ function Navbar() {
         </nav>
       )}
     </header>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;

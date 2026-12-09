@@ -1,12 +1,18 @@
-import { useContext } from 'react'
-import { AuthContext } from '../context/authContext'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { login, logout, selectUser } from '../store/authSlice'
+import type { User } from '../schemas/auth'
 
 export function useAuth() {
-  const context = useContext(AuthContext)
+  const user = useAppSelector(selectUser)
+  const dispatch = useAppDispatch()
 
-  if (!context) {
-    throw new Error('useAuth باید داخل AuthProvider استفاده شود')
+  return {
+    user,
+    login: (nextUser: User) => {
+      dispatch(login(nextUser))
+    },
+    logout: () => {
+      dispatch(logout())
+    },
   }
-
-  return context
 }

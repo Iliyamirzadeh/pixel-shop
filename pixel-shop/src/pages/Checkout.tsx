@@ -5,7 +5,6 @@ import { Navigate } from "react-router-dom";
 import { Wallet } from "lucide-react";
 import { checkoutSchema } from "../schemas/order";
 import { useCreateOrder } from "../hooks/useCreateOrder";
-import { useCart } from "../hooks/useCart";
 import { useRequiredUser } from "../hooks/useRequiredUser";
 import { inputClass } from "../lib/styles";
 import { formatPrice } from "../lib/format";
@@ -13,10 +12,20 @@ import FormField from "../components/FormField";
 import OrderItems from "../components/OrderItems";
 import type { NewOrder } from "../api/orders";
 import type { CheckoutValues } from "../schemas/order";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  selectCartItems,
+  selectCartCount,
+  selectCartTotal,
+  clearCart,
+} from "../store/cartSlice";
 
 function Checkout() {
   const user = useRequiredUser();
-  const { items, totalCount, totalPrice, clearCart } = useCart();
+  const items = useAppSelector(selectCartItems);
+  const totalCount = useAppSelector(selectCartCount);
+  const totalPrice = useAppSelector(selectCartTotal);
+  const dispatch = useAppDispatch();
   const { mutate, isPending, isError, error } = useCreateOrder();
   const [placedId, setPlacedId] = useState<number | null>(null);
   const {
@@ -45,7 +54,7 @@ function Checkout() {
   }
 
   function onSubmit(shipping: CheckoutValues) {
-  const order: NewOrder = {
+    const order: NewOrder = {
       userId: user.id,
       createdAt: new Date().toISOString(),
       status: "pending",
@@ -57,7 +66,7 @@ function Checkout() {
     mutate(order, {
       onSuccess: (created) => {
         setPlacedId(created.id);
-        clearCart();
+        dispatch(clearCart());
       },
     });
   }

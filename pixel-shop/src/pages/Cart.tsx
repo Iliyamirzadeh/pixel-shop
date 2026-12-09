@@ -1,16 +1,26 @@
-import { Link } from 'react-router-dom'
-import { Gamepad2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
-import { useCart } from '../hooks/useCart'
-import { useAuth } from '../hooks/useAuth'
-import { categoryIcons } from '../lib/categoryIcons'
-import { formatPrice } from '../lib/format'
-import { getProductImage } from '../lib/productImages'
+import { Link } from "react-router-dom";
+import { Gamepad2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import { categoryIcons } from "../lib/categoryIcons";
+import { formatPrice } from "../lib/format";
+import { getProductImage } from "../lib/productImages";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  selectCartItems,
+  selectCartCount,
+  selectCartTotal,
+  increaseItem,
+  decreaseItem,
+  removeItem,
+  clearCart,
+} from "../store/cartSlice";
 
 function Cart() {
-
-  const { user } = useAuth()
-  const { items, totalCount, totalPrice, increaseItem, decreaseItem, removeItem, clearCart } =
-    useCart()
+  const { user } = useAuth();
+  const items = useAppSelector(selectCartItems);
+  const totalCount = useAppSelector(selectCartCount);
+  const totalPrice = useAppSelector(selectCartTotal);
+  const dispatch = useAppDispatch();
 
   if (items.length === 0) {
     return (
@@ -27,7 +37,7 @@ function Cart() {
           دیدن محصولات
         </Link>
       </div>
-    )
+    );
   }
 
   return (
@@ -35,7 +45,7 @@ function Cart() {
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-3xl font-black">سبد خرید</h1>
         <button
-          onClick={clearCart}
+          onClick={() => dispatch(clearCart())}
           className="text-sm text-muted transition-colors hover:text-red-400"
         >
           خالی کردن سبد
@@ -45,8 +55,8 @@ function Cart() {
       <div className="grid gap-8 lg:grid-cols-3">
         <ul className="space-y-4 lg:col-span-2">
           {items.map((item) => {
-            const Icon = categoryIcons[item.category] ?? Gamepad2
-            const image = getProductImage(item.id)
+            const Icon = categoryIcons[item.category] ?? Gamepad2;
+            const image = getProductImage(item.id);
 
             return (
               <li
@@ -55,12 +65,21 @@ function Cart() {
               >
                 <Link
                   to={`/products/${item.id}`}
-                  className={`grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl border ${image ? 'border-line bg-white' : 'pixel-grid bg-ink'
-                    }`}
-                  style={image ? undefined : { color: item.accent, borderColor: `${item.accent}55` }}
+                  className={`grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl border ${
+                    image ? "border-line bg-white" : "pixel-grid bg-ink"
+                  }`}
+                  style={
+                    image
+                      ? undefined
+                      : { color: item.accent, borderColor: `${item.accent}55` }
+                  }
                 >
                   {image ? (
-                    <img src={image} alt={item.title} className="size-full object-contain" />
+                    <img
+                      src={image}
+                      alt={item.title}
+                      className="size-full object-contain"
+                    />
                   ) : (
                     <Icon size={36} strokeWidth={1.5} />
                   )}
@@ -78,7 +97,7 @@ function Cart() {
                       </Link>
                     </div>
                     <button
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => dispatch(removeItem(item.id))}
                       aria-label="حذف از سبد"
                       className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-red-400"
                     >
@@ -89,17 +108,18 @@ function Cart() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center rounded-lg border border-line">
                       <button
-                        onClick={() => decreaseItem(item.id)}
+                        onClick={() => dispatch(decreaseItem(item.id))}
                         aria-label="کم کردن"
                         className="grid size-9 place-items-center transition-colors hover:text-pixel"
                       >
                         <Minus size={16} />
                       </button>
                       <span className="w-8 text-center text-sm font-bold">
-                        {item.quantity.toLocaleString('fa-IR')}
+                        {item.quantity.toLocaleString("fa-IR")}
                       </span>
                       <button
-                        onClick={() => increaseItem(item.id)} disabled={item.quantity >= item.stock}
+                        onClick={() => dispatch(increaseItem(item.id))}
+                        disabled={item.quantity >= item.stock}
                         aria-label="اضافه کردن"
                         className="grid size-9 place-items-center transition-colors hover:text-pixel disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-snow"
                       >
@@ -109,14 +129,16 @@ function Cart() {
 
                     <p className="font-black">
                       {formatPrice(item.price * item.quantity)}
-                      <span className="ms-1 text-xs font-normal text-muted">تومان</span>
+                      <span className="ms-1 text-xs font-normal text-muted">
+                        تومان
+                      </span>
                     </p>
                   </div>
                 </div>
               </li>
-            )
+            );
           })}
-        </ul >
+        </ul>
 
         <aside className="h-fit rounded-2xl border border-line bg-surface p-6 lg:sticky lg:top-24">
           <h2 className="text-lg font-black">خلاصه سفارش</h2>
@@ -124,7 +146,7 @@ function Cart() {
           <dl className="mt-6 space-y-4 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">تعداد کالا</dt>
-              <dd>{totalCount.toLocaleString('fa-IR')}</dd>
+              <dd>{totalCount.toLocaleString("fa-IR")}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">هزینه ارسال</dt>
@@ -134,7 +156,9 @@ function Cart() {
               <dt className="font-bold">مبلغ قابل پرداخت</dt>
               <dd className="font-black">
                 {formatPrice(totalPrice)}
-                <span className="ms-1 text-xs font-normal text-muted">تومان</span>
+                <span className="ms-1 text-xs font-normal text-muted">
+                  تومان
+                </span>
               </dd>
             </div>
           </dl>
@@ -155,9 +179,9 @@ function Cart() {
             </Link>
           )}
         </aside>
-      </div >
-    </div >
-  )
+      </div>
+    </div>
+  );
 }
 
-export default Cart
+export default Cart;

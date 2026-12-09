@@ -1,12 +1,12 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { RouterProvider } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { router } from './router'
-import AuthProvider from './context/AuthProvider'
-import CartProvider from './context/CartProvider'
-import './index.css'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { RouterProvider } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { router } from "./router";
+import { Provider } from "react-redux";
+import { store } from "./store/store";
+import "./index.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,23 +16,21 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
     },
   },
-})
+});
 
-const container = document.getElementById('root')
+const container = document.getElementById("root");
 
 if (!container) {
-  throw new Error('عنصر root پیدا نشد')
+  throw new Error("عنصر root پیدا نشد");
 }
 
 createRoot(container).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <CartProvider>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
           <RouterProvider router={router} />
-        </CartProvider>
-      </AuthProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
-    </QueryClientProvider>
-  </StrictMode>
-)
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryClientProvider>
+    </Provider>
+  </StrictMode>,
+);
